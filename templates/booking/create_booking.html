@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Create Booking - AeroLux Airlines{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h2 class="mb-4">Create Booking</h2>
+
+    {% if message %}
+        {% if is_successful %}
+            <div class="alert alert-success">
+                {{ message }}
+            </div>
+        {% else %}
+            <div class="alert alert-danger">
+                {{ message }}
+            </div>
+        {% endif %}
+    {% endif %}
+
+    <form method="post">
+        {% csrf_token %}
+
+        <div class="mb-3">
+            <label for="email" class="form-label">Email</label>
+            <input type="email" class="form-control" id="email" name="email" required>
+        </div>
+
+
+        <div class="mb-3">
+            <label for="flight_code" class="form-label">Flight Code</label>
+            <input type="text" class="form-control" id="flight_code" name="flight_code" required>
+        </div>
+
+        <div class="mb-3">
+            <label for="price" class="form-label">Price</label>
+            <input type="number" class="form-control" id="price" name="price" required>
+        </div>
+
+        <div class="mb-3">
+            <label for="date_to_travel" class="form-label">Date to Travel</label>
+            <input type="date" class="form-control" id="date_to_travel" name="date_to_travel" required>
+        </div>
+
+        <div class="mb-3">
+            <label for="cabin_class" class="form-label">Cabin Class</label>
+            <select class="form-select" id="cabin_class" name="cabin_class" required>
+                <option value="Y">Economy</option>
+                <option value="W">Premium</option>
+                <option value="J">Business</option>
+                <option value="F">First</option>
+            </select>
+        </div>
+         <a href="{% url 'mybookings' %}" class="btn btn-info btn-sm">
+                                <i class="fas fa-eye"></i> My Bookings
+        </a>
+        <button type="submit" class="btn btn-primary">Create Booking</button>
+    </form>
+</div>
+{% endblock %}

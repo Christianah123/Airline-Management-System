@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}Welcome to AeroLux Airlines{% endblock %}
+
+{% block content %}
+<div class="container-fluid bg-light py-5">
+    <div class="row justify-content-center align-items-center text-center">
+        <div class="col-md-8">
+            <h1 class="display-4 fw-bold text-primary">
+                Welcome to {{ airline_name }}
+            </h1>
+            <p class="lead text-muted mb-4">
+                Book flights, manage your trips, and enjoy premium services with ease.
+            </p>
+
+            <div class="d-flex justify-content-center gap-3">
+                <a href="{% url 'login' %}" class="btn btn-primary btn-lg rounded-pill px-4">
+                    <i class="fas fa-sign-in-alt me-2"></i> Login
+                </a>
+                <a href="{% url 'signup' %}" class="btn btn-outline-primary btn-lg rounded-pill px-4">
+                    <i class="fas fa-user-plus me-2"></i> Sign Up
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Optional features section -->
+<div class="container mt-5">
+    <div class="row text-center">
+        <div class="col-md-4">
+            <i class="fas fa-plane fa-3x text-primary mb-3"></i>
+            <h5>Book Flights</h5>
+            <p class="text-muted">Easily search and book flights at the best prices.</p>
+        </div>
+        <div class="col-md-4">
+            <i class="fas fa-users fa-3x text-primary mb-3"></i>
+            <h5>Manage Passengers</h5>
+            <p class="text-muted">Keep track of your passenger profiles securely.</p>
+        </div>
+        <div class="col-md-4">
+            <i class="fas fa-suitcase-rolling fa-3x text-primary mb-3"></i>
+            <h5>Travel with Ease</h5>
+            <p class="text-muted">Enjoy a smooth travel experience with AeroLux Airlines.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

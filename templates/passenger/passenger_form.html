@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}
+{% if mode == "create" %}Create Passenger{% else %}Update Passenger{% endif %} - AeroLux Airlines
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <h2 class="text-center mb-4" style="color: white;">
+            {% if mode == "create" %}Create New Passenger{% else %}Update Passenger{% endif %}
+        </h2>
+
+        {% if error %}
+            <div class="alert alert-danger">{{ error }}</div>
+        {% endif %}
+
+        <div class="card p-4" style="background: rgba(255,255,255,0.1); backdrop-filter: blur(20px); border-radius: 15px;">
+            <form method="post">
+                {% csrf_token %}
+                
+                <div class="mb-3">
+                    <label class="form-label text-white">Username</label>
+                    <input type="text" name="username" class="form-control" value="{{ passenger.user.username|default_if_none:'' }}">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label text-white">Name</label>
+                    <input type="text" name="name" class="form-control" value="{{ passenger.name|default_if_none:'' }}">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label text-white">Email</label>
+                    <input type="email" name="email" class="form-control" value="{{ passenger.user.email|default_if_none:'' }}">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label text-white">Phone Number</label>
+                    <input type="text" name="phone_number" class="form-control" value="{{ passenger.phone_number|default_if_none:'' }}">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label text-white">Address</label>
+                    <input type="text" name="address" class="form-control" value="{{ passenger.address|default_if_none:'' }}">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label text-white">Nationality</label>
+                    <input type="text" name="nationality" class="form-control" value="{{ passenger.nationality|default_if_none:'' }}">
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label text-white">Passenger NIN</label>
+                    <input type="text" name="passenger_nin" class="form-control" value="{{ passenger.passenger_nin|default_if_none:'' }}">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label text-white">Gender</label>
+                    <select name="gender" class="form-control">
+                        <option value="">Select Gender</option>
+                        <option value="Male" {% if passenger.gender == 'Male' %}selected{% endif %}>Male</option>
+                        <option value="Female" {% if passenger.gender == 'Female' %}selected{% endif %}>Female</option>
+                    </select>
+                </div>
+                
+
+                {% if mode == "create" %}
+                
+
+                <div class="mb-3">
+                    <label class="form-label text-white">Password</label>
+                    <input type="password" name="password" class="form-control">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label text-white">Confirm Password</label>
+                    <input type="password" name="confirm_password" class="form-control">
+                </div>
+                {% endif %}
+
+                <button type="submit" class="btn btn-primary w-100">
+                    {% if mode == "create" %}Create Passenger{% else %}Update Passenger{% endif %}
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Tickets - AeroLux Airlines{% endblock %}
+
+{% block content %}
+<div class="container mt-5 pb-5">
+  <div class="content-container">
+    <h2 class="mb-4 text-center text-white"><i class="fas fa-ticket-alt me-2"></i>All Tickets</h2>
+
+    
+    <!-- Search -->
+    <form method="get" class="mb-4 d-flex justify-content-center">
+      <input type="text" name="q" value="{{ request.GET.q }}" class="form-control w-50 me-2" placeholder="Search ticket number, booking ID, seat, status">
+      <button type="submit" class="btn btn-primary"><i class="fas fa-search me-1"></i>Search</button>
+    </form>
+
+    <!-- Tickets Table -->
+    <div class="table-responsive">
+      <table class="table table-hover table-dark align-middle text-center">
+        <thead>
+          <tr>
+            <th>Ticket #</th>
+            <th>Booking ID</th>
+            <th>Seat</th>
+            <th>Price</th>
+            <th>Status</th>
+            <th>Issued At</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for ticket in tickets %}
+          <tr>
+            <td>{{ ticket.ticket_number }}</td>
+            <td>{{ ticket.booking.id }}</td>
+            <td>{{ ticket.seat_number }}</td>
+            <td>${{ ticket.price }}</td>
+            {% comment %} <td>
+              <span class="badge status-{{ ticket.ticket_status|lower }}">
+                {{ ticket.get_ticket_status_display }}
+              </span>
+            </td> {% endcomment %}
+            <td>
+              {% if ticket.ticket_status == 'valid' %}
+                <span class="badge bg-success">Valid</span>
+              {% elif ticket.ticket_status == 'used' %}
+                <span class="badge bg-warning text-dark">Used</span>
+              {% elif ticket.ticket_status == 'canceled' %}
+                <span class="badge bg-danger">Canceled</span>
+              {% else %}
+                <span class="badge bg-secondary">Unknown</span>
+              {% endif %}
+            <td>{{ ticket.issued_at|date:"M d, Y g:i A" }}</td>
+            <td>
+              <a href="{% url 'ticket_detail' ticket.ticket_number %}" class="btn btn-info btn-sm me-1"><i class="fas fa-eye"></i></a>
+              {% comment %} <a href="{% url 'ticket_update' ticket.ticket_number %}" class="btn btn-warning btn-sm me-1"><i class="fas fa-edit"></i></a> {% endcomment %}
+              <!-- Replace the problematic section in your list_ticket.html with: -->
+                {% if ticket.id %}
+                    <form action="{% url 'ticket_delete' ticket.id %}" method="post" style="display:inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Are you sure?');">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </form>
+                {% elif ticket.ticket_number %}
+                    <!-- Fallback: Delete by ticket number -->
+                    <form action="{% url 'ticket_delete_by_number' ticket.ticket_number %}" method="post" style="display:inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Are you sure?');">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </form>    
+                {% else %}
+                    <!-- Show a disabled button if no ID -->
+                    <span class="text-muted">Cannot delete</span>
+                {% endif %}
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="7">No tickets found.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

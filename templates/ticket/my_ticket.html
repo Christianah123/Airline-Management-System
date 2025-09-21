@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}My Tickets - AeroLux Airlines{% endblock %}
+
+{% block content %}
+<div class="container mt-5 pb-5">
+  <div class="content-container">
+    <h2 class="mb-4 text-center text-white">
+      <i class="fas fa-ticket-alt me-2"></i> My Tickets
+    </h2>
+
+    {% if tickets %}
+      <div class="row">
+        {% for ticket in tickets %}
+        <div class="col-md-6 mb-4">
+          <div class="card shadow-sm h-100">
+            <div class="card-body">
+              <h5 class="card-title">Ticket #{{ ticket.ticket_number }}</h5>
+              <p class="card-text">
+                <strong>Booking:</strong> {{ ticket.booking.id }}<br>
+                <strong>Seat:</strong> {{ ticket.seat_number }}<br>
+                <strong>Status:</strong>
+                <span class="badge status-{{ ticket.ticket_status|lower }}">
+                  {{ ticket.get_ticket_status_display }}
+                </span><br>
+                <strong>Issued:</strong> {{ ticket.issued_at|date:"M d, Y g:i A" }}
+              </p>
+              <a href="{% url 'ticket_detail' ticket.ticket_number %}" class="btn btn-primary btn-sm">
+                <i class="fas fa-eye"></i> View Details
+              </a>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="text-center text-muted">You don’t have any tickets yet.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

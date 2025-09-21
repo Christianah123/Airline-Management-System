@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}Flight Details{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">Flight Details</h2>
+
+{% if message %}
+<div class="alert {% if is_successful %}alert-success{% else %}alert-danger{% endif %}">
+    {{ message }}
+</div>
+{% endif %}
+
+{% if flight %}
+<div class="card p-4">
+    <h4>Flight Code: {{ flight.flight_code }}</h4>
+    <p><strong>Origin:</strong> {{ flight.origin }}</p>
+    <p><strong>Destination:</strong> {{ flight.destination }}</p>
+    <p><strong>Departure Time:</strong> {{ flight.departure_time }}</p>
+    <p><strong>Arrival Time:</strong> {{ flight.arrival_time }}</p>
+
+    {% if user.is_staff %}
+    <a href="{% url 'flight_update' flight.flight_code %}" class="btn btn-warning">Update Flight</a>
+    {% endif%}
+    <a href="{% url 'flight_list' %}" class="btn btn-secondary">Back to List</a>
+</div>
+{% else %}
+<p>Flight not found.</p>
+{% endif %}
+{% endblock %}

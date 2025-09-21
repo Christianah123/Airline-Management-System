@@ -1,0 +1,455 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Admin Dashboard - AeroLux Airlines{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Dashboard Styles */
+    .dashboard-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 0 15px;
+    }
+
+    .welcome-header h1 {
+        font-size: 2.5rem;
+        font-weight: 600;
+        text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    }
+
+    .welcome-header p {
+        font-size: 1.1rem;
+        opacity: 0.9;
+    }
+
+    /* Dashboard Cards */
+    .dashboard-card {
+        background: rgba(255,255,255,0.1);
+        backdrop-filter: blur(15px);
+        border-radius: 16px;
+        border: 1px solid rgba(255,255,255,0.2);
+        padding: 2rem 1rem;
+        text-align: center;
+        transition: all 0.3s ease;
+        color: white;
+        height: 100%;
+    }
+
+    .dashboard-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 40px rgba(0,0,0,0.25);
+        border-color: rgba(255,255,255,0.3);
+    }
+
+    .card-icon {
+        font-size: 2.5rem;
+        margin-bottom: 1rem;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        padding: 15px;
+        border-radius: 50%;
+        display: inline-block;
+        width: 70px;
+        height: 70px;
+        line-height: 40px;
+    }
+
+    .card-content h3 {
+        font-size: 2rem;
+        margin-bottom: 0.3rem;
+        font-weight: 700;
+    }
+
+    .card-content p {
+        font-size: 0.9rem;
+        opacity: 0.8;
+        margin: 0;
+    }
+
+    /* Action Buttons */
+    .btn-action {
+        padding: 1.5rem 1rem;
+        height: 120px;
+        border-radius: 12px;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 1rem;
+    }
+
+    .btn-action:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+    }
+
+    .btn-action i {
+        font-size: 1.5rem;
+    }
+
+    .btn-action span {
+        font-size: 0.9rem;
+        line-height: 1.2;
+    }
+
+    /* Tables */
+    .table-section {
+        background: rgba(0,0,0,0.3);
+        border-radius: 16px;
+        padding: 2rem;
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .table {
+        background: rgba(0,0,0,0.5);
+        border-radius: 12px;
+        overflow: hidden;
+        color: white;
+    }
+
+    .table th {
+        background: rgba(0,0,0,0.7);
+        border: none;
+        color: white;
+        font-weight: 600;
+        padding: 1rem;
+    }
+
+    .table td {
+        border: none;
+        padding: 1rem;
+        vertical-align: middle;
+    }
+
+    .table tbody tr {
+        background: rgba(255,255,255,0.05);
+        border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .table tbody tr:hover {
+        background: rgba(255,255,255,0.1);
+    }
+
+    /* Status Badges */
+    .status-valid {
+        background-color: #28a745 !important;
+    }
+
+    .status-used {
+        background-color: #ffc107 !important;
+        color: #000 !important;
+    }
+
+    .status-canceled,
+    .status-cancelled {
+        background-color: #dc3545 !important;
+    }
+
+    .status-pending {
+        background-color: #6c757d !important;
+    }
+
+    .status-confirmed {
+        background-color: #17a2b8 !important;
+    }
+
+    /* Empty State */
+    .empty-state {
+        background: rgba(0,0,0,0.3);
+        border-radius: 16px;
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255,255,255,0.1);
+    }
+
+    /* Loading Animation */
+    .loading-card {
+        background: rgba(255,255,255,0.05);
+        animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+        0% { opacity: 0.5; }
+        50% { opacity: 0.8; }
+        100% { opacity: 0.5; }
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+        .dashboard-container { padding: 1rem; }
+        .welcome-header h1 { font-size: 2rem; }
+        .card-content h3 { font-size: 1.5rem; }
+        .btn-action { height: 100px; padding: 1rem 0.5rem; }
+        .btn-action i { font-size: 1.25rem; }
+        .btn-action span { font-size: 0.8rem; }
+    }
+
+    @media (max-width: 576px) {
+        .table-responsive table { font-size: 0.875rem; }
+        .btn-group-sm > .btn { padding: 0.25rem 0.5rem; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-container mt-5">
+    <!-- Welcome Header -->
+    <header class="welcome-header mb-5 text-center">
+        <h1 class="text-white">Welcome, {{ user.get_full_name|default:user.username }}!</h1>
+        <p class="text-light">
+            Admin overview: manage flights, passengers, bookings, tickets, and cancellations
+        </p>
+    </header>
+
+    <!-- Statistics Cards -->
+    <section class="stats-section mb-5" aria-label="Dashboard Statistics">
+        <div class="row g-4">
+            <div class="col-lg-3 col-md-6">
+                <div class="dashboard-card" role="region" aria-labelledby="tickets-stat">
+                    <div class="card-icon" aria-hidden="true"><i class="fas fa-ticket-alt"></i></div>
+                    <div class="card-content">
+                        <h3 id="tickets-stat">{{ total_ticket|default:"0" }}</h3>
+                        <p>Total Tickets</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="dashboard-card" role="region" aria-labelledby="flights-stat">
+                    <div class="card-icon" aria-hidden="true"><i class="fas fa-plane"></i></div>
+                    <div class="card-content">
+                        <h3 id="flights-stat">{{ total_flight|default:"0" }}</h3>
+                        <p>Total Flights</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="dashboard-card" role="region" aria-labelledby="bookings-stat">
+                    <div class="card-icon" aria-hidden="true"><i class="fas fa-bookmark"></i></div>
+                    <div class="card-content">
+                        <h3 id="bookings-stat">{{ total_booking|default:"0" }}</h3>
+                        <p>Total Bookings</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="dashboard-card" role="region" aria-labelledby="passengers-stat">
+                    <div class="card-icon" aria-hidden="true"><i class="fas fa-users"></i></div>
+                    <div class="card-content">
+                        <h3 id="passengers-stat">{{ total_passenger|default:"0" }}</h3>
+                        <p>Total Passengers</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Quick Actions -->
+    <section class="action-buttons mb-5 text-center" aria-label="Admin Actions">
+        <h3 class="text-white mb-4">Admin Functionalities</h3>
+        <div class="row justify-content-center g-3">
+            <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
+                <a href="{% url 'flight_create' %}" class="btn btn-success btn-action w-100" aria-label="Create new flight">
+                    <i class="fas fa-plus mb-2 d-block" aria-hidden="true"></i>
+                    <span>Create Flight</span>
+                </a>
+            </div>
+            <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
+                <a href="{% url 'flight_list' %}" class="btn btn-primary btn-action w-100" aria-label="View all flights">
+                    <i class="fas fa-list mb-2 d-block" aria-hidden="true"></i>
+                    <span>List Flights</span>
+                </a>
+            </div>
+
+            {% comment %} <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
+                <a href="{% url 'ticket_create' %}" class="btn btn-primary btn-action w-100" aria-label="Create new ticket">
+                    <i class="fas fa-plus mb-2 d-block" aria-hidden="true"></i>
+                    <span>Create Ticket</span>
+                </a>
+            </div> {% endcomment %}
+            <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
+                <a href="{% url 'ticket_list' %}" class="btn btn-secondary btn-action w-100" aria-label="View all tickets">
+                    <i class="fas fa-list mb-2 d-block" aria-hidden="true"></i>
+                    <span>List Tickets</span>
+                </a>
+            </div>
+
+            <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
+                <a href="{% url 'booking_list' %}" class="btn btn-warning btn-action w-100" aria-label="Manage all bookings">
+                    <i class="fas fa-bookmark mb-2 d-block" aria-hidden="true"></i>
+                    <span>Manage Bookings</span>
+                </a>
+            </div>
+
+            <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
+                <a href="{% url 'passenger_list' %}" class="btn btn-info btn-action w-100" aria-label="Manage all passengers">
+                    <i class="fas fa-users mb-2 d-block" aria-hidden="true"></i>
+                    <span>Manage Passengers</span>
+                </a>
+            </div>
+
+            {% comment %} <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
+                <a href="{% url 'booking_list' %}?status=cancelled" class="btn btn-danger btn-action w-100" aria-label="View cancelled bookings">
+                    <i class="fas fa-ban mb-2 d-block" aria-hidden="true"></i>
+                    <span>Cancellations</span>
+                </a>
+            </div> {% endcomment %}
+        </div>
+    </section>
+
+    <!-- Recent Tickets Table -->
+    {% if recent_tickets %}
+    <section class="table-section mb-5" aria-label="Recent Tickets">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 class="text-white mb-0"><i class="fas fa-ticket-alt me-2" aria-hidden="true"></i>Recent Tickets</h4>
+            <a href="{% url 'ticket_list' %}" class="btn btn-outline-light btn-sm" aria-label="View all tickets">
+                <i class="fas fa-arrow-right me-1" aria-hidden="true"></i>View All
+            </a>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <caption class="visually-hidden">Recent tickets with details and actions</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Ticket #</th>
+                        <th scope="col">Booking ID</th>
+                        <th scope="col">Passenger</th>
+                        <th scope="col">Seat</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Issued At</th>
+                        <th scope="col" class="text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for ticket in recent_tickets %}
+                    <tr>
+                        <td class="fw-bold">{{ ticket.ticket_number }}</td>
+                        <td>{{ ticket.booking.id }}</td>
+                        <td>
+                            {% if ticket.booking.passenger.user.get_full_name %}
+                                {{ ticket.booking.passenger.user.get_full_name }}
+                            {% else %}
+                                {{ ticket.booking.passenger.user.username|default:"N/A" }}
+                            {% endif %}
+                        </td>
+                        <td>{{ ticket.seat_number|default:"Not Assigned" }}</td>
+                        <td>
+                            <span class="badge status-{{ ticket.ticket_status|lower|slugify }}">
+                                {{ ticket.get_ticket_status_display }}
+                            </span>
+                        </td>
+                        <td>{{ ticket.issued_at|date:"M d, Y g:i A" }}</td>
+                        <td class="text-center">
+                            <div class="btn-group btn-group-sm" role="group" aria-label="Ticket actions">
+                                <a href="{% url 'ticket_detail' ticket.ticket_number %}" class="btn btn-info" title="View ticket details" aria-label="View details for ticket {{ ticket.ticket_number }}">
+                                    <i class="fas fa-eye" aria-hidden="true"></i>
+                                </a>
+                                <a href="{% url 'ticket_update' ticket.ticket_number %}" class="btn btn-warning" title="Edit ticket" aria-label="Edit ticket {{ ticket.ticket_number }}">
+                                    <i class="fas fa-edit" aria-hidden="true"></i>
+                                </a>
+                                <a href="{% url 'ticket_delete' ticket.id %}" class="btn btn-danger" title="Delete ticket" aria-label="Delete ticket {{ ticket.ticket_number }}" onclick="return confirm('Are you sure you want to delete ticket {{ ticket.ticket_number }}? This action cannot be undone.')">
+                                    <i class="fas fa-trash" aria-hidden="true"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- Recent Cancellations Table -->
+    {% if recent_cancellations %}
+    <section class="table-section mb-5" aria-label="Recent Cancellations">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 class="text-white mb-0"><i class="fas fa-ban me-2" aria-hidden="true"></i>Recent Cancellations</h4>
+            <a href="{% url 'booking_list' %}?status=cancelled" class="btn btn-outline-light btn-sm" aria-label="View all cancelled bookings">
+                <i class="fas fa-arrow-right me-1" aria-hidden="true"></i>View All
+            </a>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <caption class="visually-hidden">Recently cancelled tickets with details</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Booking ID</th>
+                        <th scope="col">Ticket #</th>
+                        <th scope="col">Passenger</th>
+                        <th scope="col">Seat</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Cancelled At</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for ticket in recent_cancellations %}
+                    <tr>
+                        <td>{{ ticket.booking.id }}</td>
+                        <td class="fw-bold">{{ ticket.ticket_number }}</td>
+                        <td>
+                            {% if ticket.booking.passenger.user.get_full_name %}
+                                {{ ticket.booking.passenger.user.get_full_name }}
+                            {% else %}
+                                {{ ticket.booking.passenger.user.username|default:"N/A" }}
+                            {% endif %}
+                        </td>
+                        <td>{{ ticket.seat_number|default:"Not Assigned" }}</td>
+                        <td>
+                            <span class="badge status-{{ ticket.ticket_status|lower|slugify }}">
+                                {{ ticket.get_ticket_status_display }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if ticket.cancelled_at %}
+                                {{ ticket.cancelled_at|date:"M d, Y g:i A" }}
+                            {% else %}
+                                {{ ticket.updated_at|date:"M d, Y g:i A" }}
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- Empty State -->
+    {% if not recent_tickets and not recent_cancellations %}
+    <section class="empty-state text-center py-5" aria-label="Empty state">
+        <div class="empty-state-content">
+            <i class="fas fa-inbox fa-4x text-white-50 mb-3" aria-hidden="true"></i>
+            <h4 class="text-white">No Recent Activity</h4>
+            <p class="text-light">There are no recent tickets or cancellations to display.</p>
+            <a href="{% url 'ticket_create' %}" class="btn btn-primary">
+                <i class="fas fa-plus me-2" aria-hidden="true"></i>Create Your First Ticket
+            </a>
+        </div>
+    </section>
+    {% elif not recent_tickets %}
+    <section class="empty-state text-center py-4 mb-5" aria-label="No recent tickets">
+       <div class="empty-state-content">
+            <i class="fas fa-ticket-alt fa-4x text-white-50 mb-3" aria-hidden="true"></i>
+            <h4 class="text-white">No Recent Tickets</h4>
+            <p class="text-light">You haven't issued any tickets recently.</p>
+            <a href="{% url 'ticket_create' %}" class="btn btn-primary">
+                <i class="fas fa-plus me-2" aria-hidden="true"></i>Create Ticket
+            </a>
+        </div>
+    </section>
+    {% elif not recent_cancellations %}
+    <section class="empty-state text-center py-4 mb-5" aria-label="No recent cancellations">
+        <div class="empty-state-content">
+            <i class="fas fa-ban fa-4x text-white-50 mb-3" aria-hidden="true"></i>
+            <h4 class="text-white">No Recent Cancellations</h4>
+            <p class="text-light">There are no cancellations to display at this moment.</p>
+            <a href="{% url 'booking_list' %}" class="btn btn-warning">
+                <i class="fas fa-bookmark me-2" aria-hidden="true"></i>View Bookings
+            </a>
+        </div>
+    </section>
+    {% endif %}
+</div>
+{% endblock %}

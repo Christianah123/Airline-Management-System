@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}Update Flight{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">Update Flight</h2>
+
+{% if error %}
+<div class="alert alert-danger">{{ error }}</div>
+{% endif %}
+
+{% if flight %}
+<form method="post">
+    {% csrf_token %}
+    <div class="mb-3">
+        <label for="origin" class="form-label">Origin</label>
+        <input type="text" class="form-control" name="origin" id="origin" value="{{ flight.origin }}" required>
+    </div>
+    <div class="mb-3">
+        <label for="destination" class="form-label">Destination</label>
+        <input type="text" class="form-control" name="destination" id="destination" value="{{ flight.destination }}" required>
+    </div>
+    <div class="mb-3">
+        <label for="departure_time" class="form-label">Departure Time</label>
+        <input type="datetime-local" class="form-control" name="departure_time" id="departure_time" value="{{ flight.departure_time|date:'Y-m-d\\TH:i' }}" required>
+    </div>
+    <div class="mb-3">
+        <label for="arrival_time" class="form-label">Arrival Time</label>
+        <input type="datetime-local" class="form-control" name="arrival_time" id="arrival_time" value="{{ flight.arrival_time|date:'Y-m-d\\TH:i' }}" required>
+    </div>
+    <button type="submit" class="btn btn-primary">Update Flight</button>
+    <a href="{% url 'flight_list' %}" class="btn btn-secondary">Cancel</a>
+</form>
+{% else %}
+<p>Flight not found.</p>
+{% endif %}
+{% endblock %}

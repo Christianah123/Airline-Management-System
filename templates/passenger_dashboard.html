@@ -1,0 +1,265 @@
+{% extends "base.html" %}
+{% block title %}Passenger Dashboard - AeroLux Airlines{% endblock %}
+
+{% block extra_css %}
+<style>
+    .dashboard-card {
+        background: rgba(255,255,255,0.1);
+        backdrop-filter: blur(15px);
+        border-radius: 16px;
+        border: 1px solid rgba(255,255,255,0.2);
+        padding: 2rem 1rem;
+        text-align: center;
+        transition: all 0.3s ease;
+        color: white;
+        height: 100%;
+    }
+    .dashboard-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 40px rgba(0,0,0,0.25);
+        border-color: rgba(255,255,255,0.3);
+    }
+    .card-icon {
+        font-size: 2rem;
+        margin-bottom: 1rem;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        padding: 15px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 65px;
+        height: 65px;
+    }
+    .card-content h3 {
+        font-size: 1.1rem;
+        margin-bottom: 0.3rem;
+        font-weight: 600;
+    }
+    .card-content p {
+        font-size: 0.85rem;
+        opacity: 0.8;
+        margin: 0;
+    }
+    .table-section {
+        background: rgba(0,0,0,0.3);
+        border-radius: 16px;
+        padding: 2rem;
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255,255,255,0.1);
+    }
+    .table {
+        background: rgba(0,0,0,0.5);
+        border-radius: 12px;
+        overflow: hidden;
+        color: white;
+    }
+    .table th {
+        background: rgba(0,0,0,0.7);
+        border: none;
+        color: white;
+        font-weight: 600;
+        padding: 1rem;
+    }
+    .table td {
+        border: none;
+        padding: 1rem;
+        vertical-align: middle;
+    }
+    .table tbody tr {
+        background: rgba(255,255,255,0.05);
+        border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    .table tbody tr:hover {
+        background: rgba(255,255,255,0.1);
+    }
+    .btn-book {
+        padding: 0.5rem 1rem;
+        border-radius: 12px;
+        font-weight: 500;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-container mt-5">
+    <!-- Welcome -->
+    <header class="welcome-header mb-5 text-center">
+        <h1 class="text-white">
+            Welcome, {{ user.get_full_name|default:user.username }}!
+        </h1>
+        <p class="text-light">
+            Manage your flights, bookings, tickets, and profile here.
+        </p>
+    </header>
+
+    <!-- Quick Actions -->
+    <section class="quick-actions mb-5">
+        <div class="row g-4">
+            <div class="col-md-3">
+                <a href="{% url 'flight_list' %}" class="text-decoration-none">
+                    <div class="dashboard-card">
+                        <div class="card-icon"><i class="fas fa-plane-departure"></i></div>
+                        <div class="card-content">
+                            <h3>Book Flight</h3>
+                            <p>Search & reserve a seat</p>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-3">
+                <a href="{% url 'mybookings' %}" class="text-decoration-none">
+                    <div class="dashboard-card">
+                        <div class="card-icon"><i class="fas fa-book"></i></div>
+                        <div class="card-content">
+                            <h3>My Bookings</h3>
+                            <p>View or manage bookings</p>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-3">
+                <a href="{% url 'mytickets' %}" class="text-decoration-none">
+                    <div class="dashboard-card">
+                        <div class="card-icon"><i class="fas fa-ticket-alt"></i></div>
+                        <div class="card-content">
+                            <h3>My Tickets</h3>
+                            <p>Access & download tickets</p>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-3">
+                <a href="{% url 'passenger_view' passenger.id %}" class="text-decoration-none">
+                    <div class="dashboard-card">
+                        <div class="card-icon"><i class="fas fa-user"></i></div>
+                        <div class="card-content">
+                            <h3>Profile</h3>
+                            <p>Update account info</p>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats -->
+    <section class="stats-section mb-5">
+        <div class="row g-4">
+            <div class="col-lg-4 col-md-6">
+                <div class="dashboard-card">
+                    <div class="card-icon"><i class="fas fa-bookmark"></i></div>
+                    <div class="card-content">
+                        <h3>{{ stats.total_bookings|default:"0" }}</h3>
+                        <p>Total Bookings</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6">
+                <div class="dashboard-card">
+                    <div class="card-icon"><i class="fas fa-ticket-alt"></i></div>
+                    <div class="card-content">
+                        <h3>{{ stats.total_tickets|default:"0" }}</h3>
+                        <p>Total Tickets</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6">
+                <div class="dashboard-card">
+                    <div class="card-icon"><i class="fas fa-plane"></i></div>
+                    <div class="card-content">
+                        <h3>{{ stats.upcoming_flights|default:"0" }}</h3>
+                        <p>Upcoming Flights</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Available Flights -->
+    {% comment %} {% if available_flights %} {% endcomment %}
+    <section class="table-section mb-5">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 class="text-white mb-0">
+                <i class="fas fa-plane-departure me-2"></i>Available Flights
+            </h4>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Flight #</th>
+                        <th>Departure</th>
+                        <th>Arrival</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Price</th>
+                        <th class="text-center">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for flight in available_flights %}
+                    <tr {% if flight.departure_time <= now %} class="table-danger" {% endif %}>
+                        <td>{{ flight.flight_code }}</td>
+                        <td>{{ flight.origin }}</td>
+                        <td>{{ flight.destination }}</td>
+                        <td>{{ flight.departure_date|date:"M d, Y" }}</td>
+                        <td>{{ flight.departure_time|time:"g:i A" }}</td>
+                        <td>${{ flight.price }}</td>
+                        <td class="text-center">
+                            <a href="{% url 'create_booking' flight.id %}" class="btn btn-primary btn-sm btn-book">
+                                <i class="fas fa-bookmark me-1"></i>Book
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center text-light">No flights available right now.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+    {% comment %} {% endif %} {% endcomment %}
+
+    <!-- Recent Tickets -->
+    {% if tickets %}
+    <section class="table-section mb-5">
+        <h4 class="text-white mb-3">
+            <i class="fas fa-ticket-alt me-2"></i>Your Recent Tickets
+        </h4>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Ticket #</th>
+                        <th>Flight #</th>
+                        <th>Seat</th>
+                        <th>Amount</th>
+                        <th>Issued At</th>
+                        <th class="text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for ticket in tickets %}
+                    <tr>
+                        <td class="fw-bold">{{ ticket.ticket_number }}</td>
+                        <td>{{ ticket.booking.flight.flight_code }}</td>
+                        <td>{{ ticket.seat_number }}</td>
+                        <td>${{ ticket.price }}</td>
+                        <td>{{ ticket.issued_at|date:"M d, Y g:i A" }}</td>
+                        <td class="text-center">
+                            <a href="{% url 'ticket_detail' ticket.ticket_number %}" class="btn btn-info btn-sm">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+    {% endif %}
+</div>
+{% endblock %}

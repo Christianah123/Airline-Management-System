@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}My Bookings - AeroLux Airlines{% endblock %}
+
+{% block content %}
+<div class="container mt-4 text-white">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="mb-0">My Bookings</h2>
+        <a href="{% url 'dashboard' %}" class="btn btn-outline-light">
+            <i class="fas fa-arrow-left"></i> Back to Dashboard
+        </a>
+    </div>
+    {% if bookings %}
+        <table class="table table-dark table-striped align-middle">
+            <thead>
+                <tr>
+                    <th>Booking Ref</th>
+                    <th>Flight</th>
+                    <th>Origin</th>
+                    <th>Deppature</th>
+                    <th>Date to Travel</th>
+                    <th>Cabin</th>
+                    <th>Status</th>
+                    <th>Price</th>
+                    <th class="text-center">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for booking in bookings %}
+                    <tr>
+                        <td class="fw-bold">{{ booking.booking_reference }}</td>
+                        <td>{{ booking.flight.flight_code}}</td>
+                        <td>{{ booking.flight.origin }}</td>
+                        <td>{{ booking.flight.destination }}</td>
+                        <td>{{ booking.date_to_travel|date:"M d, Y g:i A" }}</td>
+                        <td>{{ booking.get_cabin_class_display }}</td>
+                        <td>
+                            {% if booking.status == "confirmed" %}
+                                <span class="badge bg-success">Confirmed</span>
+                            {% else %}
+                                <span class="badge bg-danger">Canceled</span>
+                            {% endif %}
+                        </td>
+                        {% comment %} <td>
+                            {% if booking.ticket %}
+                                <a href="{% url 'ticket_detail' booking.ticket.ticket_number %}" class="btn btn-sm btn-primary">
+                                    View Ticket
+                                </a>
+                            {% else %}
+                                <span class="text-warning">Not Issued</span>
+                            {% endif %}
+                        </td> {% endcomment %}
+                        <td>${{ booking.price }}</td>
+                        <td class="text-center">
+                            <a href="{% url 'booking_detail' booking.id %}" class="btn btn-info btn-sm">
+                                <i class="fas fa-eye"></i> View
+                            </a>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>You don’t have any bookings yet.</p>
+    {% endif %}
+</div>
+{% endblock %}

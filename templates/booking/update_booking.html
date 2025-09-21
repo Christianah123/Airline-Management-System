@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Update Booking - AeroLux Airlines{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h2 class="mb-4">Update Booking</h2>
+
+    {% if message %}
+    <div class="alert alert-{{ 'success' if is_successful else 'danger' }}">
+        {{ message }}
+    </div>
+    {% endif %}
+
+    <form method="post">
+        {% csrf_token %}
+        <div class="mb-3">
+            <label for="price" class="form-label">Price</label>
+            <input type="number" class="form-control" id="price" name="price" value="{{ booking.price }}">
+        </div>
+        <div class="mb-3">
+            <label for="date_to_travel" class="form-label">Date to Travel</label>
+            <input type="date" class="form-control" id="date_to_travel" name="date_to_travel" value="{{ booking.date_to_travel }}">
+        </div>
+        <div class="mb-3">
+            <label for="cabin_class" class="form-label">Cabin Class</label>
+            <select class="form-select" id="cabin_class" name="cabin_class">
+                <option value="ECONOMY" {% if booking.cabin_class == "ECONOMY" %}selected{% endif %}>Economy</option>
+                <option value="BUSINESS" {% if booking.cabin_class == "BUSINESS" %}selected{% endif %}>Business</option>
+                <option value="FIRST" {% if booking.cabin_class == "FIRST" %}selected{% endif %}>First</option>
+            </select>
+        </div>
+        <button type="submit" class="btn btn-success">Update Booking</button>
+        <a href="{% url 'booking_list' %}" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>
+{% endblock %}

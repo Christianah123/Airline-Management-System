@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Update Ticket - {{ ticket.ticket_number }}{% endblock %}
+
+{% block content %}
+<div class="container mt-5 pb-5">
+  <div class="form-card p-4 p-md-5">
+    <h2 class="mb-4 text-center text-white">
+      <i class="fas fa-edit me-2"></i>Update Ticket
+    </h2>
+
+    {% if message %}
+    <div class="alert alert-{{ 'success' if is_successful else 'danger' }}">
+      {{ message }}
+    </div>
+    {% endif %}
+
+    <form method="post">
+      {% csrf_token %}
+
+      <!-- Seat Number -->
+      <div class="mb-3">
+        <label for="seat_number" class="form-label">
+          <i class="fas fa-chair me-1"></i>Seat Number
+        </label>
+        <input type="text" class="form-control" id="seat_number" name="seat_number" 
+               value="{{ ticket.seat_number }}" required>
+      </div>
+
+      <!-- Price -->
+      <div class="mb-3">
+        <label for="price" class="form-label">
+          <i class="fas fa-dollar-sign me-1"></i>Price
+        </label>
+        <input type="number" class="form-control" id="price" name="price" 
+               value="{{ ticket.price }}" step="0.01" required>
+      </div>
+
+      <!-- Status -->
+      <div class="mb-3">
+        <label for="ticket_status" class="form-label">
+          <i class="fas fa-info-circle me-1"></i>Status
+        </label>
+        <select class="form-select" id="ticket_status" name="ticket_status">
+          <option value="valid" {% if ticket.ticket_status == 'valid' %}selected{% endif %}>Valid</option>
+          <option value="used" {% if ticket.ticket_status == 'used' %}selected{% endif %}>Used</option>
+          <option value="canceled" {% if ticket.ticket_status == 'canceled' %}selected{% endif %}>Canceled</option>
+        </select>
+      </div>
+
+      <div class="text-center mt-4">
+        <button type="submit" class="btn btn-primary btn-lg px-5 me-3">
+          <i class="fas fa-save me-2"></i>Update Ticket
+        </button>
+        <a href="{% url 'ticket_list' %}" class="btn btn-secondary btn-lg px-4">
+          <i class="fas fa-arrow-left me-2"></i>Back
+        </a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
